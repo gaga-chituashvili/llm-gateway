@@ -205,4 +205,4 @@ Frontend: React 18 + TypeScript, Vite, react-router, recharts.
 
 ## How I used AI tools
 
-I used Claude as a coding assistant for design discussion, code and review. I checked and tested everything myself, including against the real KodikRouter API.
+I used Claude as an assistant during development.
