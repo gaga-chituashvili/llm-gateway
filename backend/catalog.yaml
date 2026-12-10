@@ -1,0 +1,43 @@
+# Public model aliases -> deployments, tried top to bottom.
+# Prices are USD per 1M tokens. Keep them quoted so they are read as exact decimals.
+# They can be refreshed from KodikRouter: POST /admin/catalog/sync-prices
+#
+# A deployment can start with a fault, useful for demos:
+#   fault: {status_code: 503}          # or {timeout: true}, optional remaining: 5
+
+models:
+  smart-chat:
+    deployments:
+      - name: smart-claude-sonnet
+        provider: kodikrouter
+        model: anthropic/claude-sonnet-4
+        input_price_per_1m: "3.30"
+        output_price_per_1m: "16.50"
+      - name: smart-gpt-4o
+        provider: kodikrouter
+        model: openai/gpt-4o
+        input_price_per_1m: "2.75"
+        output_price_per_1m: "11.00"
+      - name: smart-gemini-pro
+        provider: kodikrouter
+        model: google/gemini-2.5-pro
+        input_price_per_1m: "1.375"
+        output_price_per_1m: "11.00"
+
+  fast-chat:
+    deployments:
+      - name: fast-gpt-4o-mini
+        provider: kodikrouter
+        model: openai/gpt-4o-mini
+        input_price_per_1m: "0.165"
+        output_price_per_1m: "0.66"
+      - name: fast-gemini-flash
+        provider: kodikrouter
+        model: google/gemini-2.5-flash
+        input_price_per_1m: "0.33"
+        output_price_per_1m: "2.75"
+      - name: fast-claude-haiku
+        provider: kodikrouter
+        model: anthropic/claude-3.5-haiku
+        input_price_per_1m: "0.88"
+        output_price_per_1m: "4.40"
