@@ -77,107 +77,107 @@ export default function DeploymentsPage() {
             <h2>
               <code>{alias}</code>
             </h2>
-            <table className="table">
-              <thead>
-                <tr>
-                  <th>#</th>
-                  <th>Deployment</th>
-                  <th>Upstream model</th>
-                  <th className="right">$ / 1M in · out</th>
-                  <th>Health</th>
-                  <th>Fault</th>
-                </tr>
-              </thead>
-              <tbody>
-                {deps.map((d) => (
-                  <tr key={d.name}>
-                    <td>{d.position}</td>
-                    <td>
-                      <code>{d.name}</code>
-                    </td>
-                    <td>{d.upstream_model}</td>
-                    <td className="right nowrap">
-                      {d.input_price_per_1m} · {d.output_price_per_1m}
-                    </td>
-                    <td className="nowrap">
-                      <StatusBadge status={d.breaker} />
-                      <span className="muted small">
-                        {" "}
-                        {d.total_successes} ok / {d.total_failures} failed
-                        {d.retry_in_seconds != null &&
-                          ` · retry in ${Math.ceil(d.retry_in_seconds)}s`}
-                      </span>
-                      {d.breaker !== "closed" && (
-                        <button
-                          className="btn small ghost"
-                          disabled={busy === d.name}
-                          onClick={() =>
-                            act(d.name, () => api.resetBreaker(d.name))
-                          }
-                        >
-                          Reset
-                        </button>
-                      )}
-                    </td>
-                    <td className="nowrap">
-                      {d.fault ? (
-                        <>
-                          <span className="tag warn">
-                            {d.fault.timeout
-                              ? "timeout"
-                              : `HTTP ${d.fault.status_code}`}
-                            {d.fault.remaining != null &&
-                              ` ×${d.fault.remaining}`}
-                          </span>
-                          <button
-                            className="btn small"
-                            disabled={busy === d.name}
-                            onClick={() =>
-                              act(d.name, () => api.clearFault(d.name))
-                            }
-                          >
-                            Clear
-                          </button>
-                        </>
-                      ) : (
-                        <div className="row">
-                          <select
-                            className="input small"
-                            value={choice[d.name] ?? 0}
-                            onChange={(e) =>
-                              setChoice({
-                                ...choice,
-                                [d.name]: Number(e.target.value),
-                              })
-                            }
-                          >
-                            {FAULT_OPTIONS.map((o, i) => (
-                              <option key={o.label} value={i}>
-                                {o.label}
-                              </option>
-                            ))}
-                          </select>
-                          <button
-                            className="btn small"
-                            disabled={busy === d.name}
-                            onClick={() =>
-                              act(d.name, () =>
-                                api.setFault(
-                                  d.name,
-                                  FAULT_OPTIONS[choice[d.name] ?? 0].value,
-                                ),
-                              )
-                            }
-                          >
-                            Inject
-                          </button>
-                        </div>
-                      )}
-                    </td>
+            <div className="table-scroll">
+              <table className="table">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>Deployment</th>
+                    <th className="right hide-sm">$ / 1M in · out</th>
+                    <th>Health</th>
+                    <th>Fault</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody>
+                  {deps.map((d) => (
+                    <tr key={d.name}>
+                      <td>{d.position}</td>
+                      <td>
+                        <code className="nowrap">{d.name}</code>
+                        <div className="sub">{d.upstream_model}</div>
+                      </td>
+                      <td className="right nowrap hide-sm">
+                        {d.input_price_per_1m} · {d.output_price_per_1m}
+                      </td>
+                      <td>
+                        <StatusBadge status={d.breaker} />
+                        <div className="sub">
+                          {d.total_successes} ok / {d.total_failures} failed
+                          {d.retry_in_seconds != null &&
+                            ` · retry in ${Math.ceil(d.retry_in_seconds)}s`}
+                        </div>
+                        {d.breaker !== "closed" && (
+                          <button
+                            className="btn small ghost"
+                            disabled={busy === d.name}
+                            onClick={() =>
+                              act(d.name, () => api.resetBreaker(d.name))
+                            }
+                          >
+                            Reset
+                          </button>
+                        )}
+                      </td>
+                      <td className="nowrap">
+                        {d.fault ? (
+                          <>
+                            <span className="tag warn">
+                              {d.fault.timeout
+                                ? "timeout"
+                                : `HTTP ${d.fault.status_code}`}
+                              {d.fault.remaining != null &&
+                                ` ×${d.fault.remaining}`}
+                            </span>
+                            <button
+                              className="btn small"
+                              disabled={busy === d.name}
+                              onClick={() =>
+                                act(d.name, () => api.clearFault(d.name))
+                              }
+                            >
+                              Clear
+                            </button>
+                          </>
+                        ) : (
+                          <div className="row">
+                            <select
+                              className="input small"
+                              value={choice[d.name] ?? 0}
+                              onChange={(e) =>
+                                setChoice({
+                                  ...choice,
+                                  [d.name]: Number(e.target.value),
+                                })
+                              }
+                            >
+                              {FAULT_OPTIONS.map((o, i) => (
+                                <option key={o.label} value={i}>
+                                  {o.label}
+                                </option>
+                              ))}
+                            </select>
+                            <button
+                              className="btn small"
+                              disabled={busy === d.name}
+                              onClick={() =>
+                                act(d.name, () =>
+                                  api.setFault(
+                                    d.name,
+                                    FAULT_OPTIONS[choice[d.name] ?? 0].value,
+                                  ),
+                                )
+                              }
+                            >
+                              Inject
+                            </button>
+                          </div>
+                        )}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
           </section>
         ))
       )}

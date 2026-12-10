@@ -152,12 +152,6 @@ code,
   .grid-2 {
     grid-template-columns: 1fr;
   }
-  .layout {
-    flex-direction: column;
-  }
-  .sidebar {
-    width: auto;
-  }
 }
 
 /* inputs */
@@ -499,4 +493,108 @@ textarea.input {
 }
 .login form {
   width: 380px;
+  max-width: calc(100% - 32px);
+}
+
+/* controls inside a table cell (fault select + button) wrap instead of overflowing */
+.table .row {
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.sub {
+  color: var(--muted);
+  font-size: 12px;
+  margin-top: 2px;
+}
+
+/* tablets: a narrower sidebar leaves room for the tables */
+@media (max-width: 1100px) and (min-width: 761px) {
+  .sidebar {
+    width: 168px;
+  }
+  .content {
+    padding: 24px 20px;
+  }
+}
+
+/* small screens: the sidebar turns into a top bar, everything gets tighter */
+@media (max-width: 760px) {
+  .layout {
+    flex-direction: column;
+  }
+  .sidebar {
+    width: auto;
+    flex-direction: row;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    padding: 10px 12px;
+    position: sticky;
+    top: 0;
+    z-index: 10;
+  }
+  .brand {
+    padding: 0 6px 0 0;
+    font-size: 15px;
+  }
+  .sidebar nav {
+    flex-direction: row;
+    order: 3;
+    width: 100%;
+    overflow-x: auto;
+    gap: 4px;
+  }
+  .sidebar a {
+    padding: 6px 10px;
+    white-space: nowrap;
+  }
+  .sidebar .logout {
+    margin: 0 0 0 auto;
+  }
+  .content {
+    padding: 16px 12px;
+  }
+  .card {
+    padding: 14px;
+  }
+  h1 {
+    font-size: 19px;
+  }
+  .row.wrap > *,
+  .page-header .row {
+    flex-wrap: wrap;
+  }
+  .field.inline {
+    flex: 1 1 140px;
+  }
+  .field.inline .input {
+    flex: 1;
+    min-width: 0;
+  }
+  .meta-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .stat strong {
+    font-size: 19px;
+  }
+  .table td,
+  .table th {
+    padding: 8px 6px;
+  }
+  .hide-sm {
+    display: none;
+  }
+  .table .input.small {
+    max-width: 112px;
+  }
+}
+
+@media (max-width: 420px) {
+  .row:has(> .input.grow) {
+    flex-wrap: wrap;
+  }
+  .row > .input.grow {
+    flex-basis: 100%;
+  }
 }

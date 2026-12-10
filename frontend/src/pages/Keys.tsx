@@ -121,52 +121,54 @@ export default function KeysPage() {
         ) : !data?.data.length ? (
           <Empty title="No API keys yet">Create the first one above.</Empty>
         ) : (
-          <table className="table">
-            <thead>
-              <tr>
-                <th>Name</th>
-                <th>Key</th>
-                <th>Created</th>
-                <th>Last used</th>
-                <th>Status</th>
-                <th />
-              </tr>
-            </thead>
-            <tbody>
-              {data.data.map((key) => (
-                <tr key={key.id} className={key.revoked_at ? "dim" : ""}>
-                  <td>{key.name}</td>
-                  <td>
-                    <code>{key.prefix}…</code>
-                  </td>
-                  <td>{formatDate(key.created_at)}</td>
-                  <td>
-                    {key.last_used_at ? (
-                      formatDate(key.last_used_at)
-                    ) : (
-                      <span className="muted">never</span>
-                    )}
-                  </td>
-                  <td>
-                    <StatusBadge
-                      status={key.revoked_at ? "revoked" : "active"}
-                    />
-                  </td>
-                  <td className="right">
-                    {!key.revoked_at && (
-                      <button
-                        className="btn small danger"
-                        disabled={revoking === key.id}
-                        onClick={() => revoke(key.id, key.name)}
-                      >
-                        {revoking === key.id ? "Revoking…" : "Revoke"}
-                      </button>
-                    )}
-                  </td>
+          <div className="table-scroll">
+            <table className="table">
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Key</th>
+                  <th className="hide-sm">Created</th>
+                  <th className="hide-sm">Last used</th>
+                  <th>Status</th>
+                  <th />
                 </tr>
-              ))}
-            </tbody>
-          </table>
+              </thead>
+              <tbody>
+                {data.data.map((key) => (
+                  <tr key={key.id} className={key.revoked_at ? "dim" : ""}>
+                    <td>{key.name}</td>
+                    <td>
+                      <code className="nowrap">{key.prefix}…</code>
+                    </td>
+                    <td className="hide-sm">{formatDate(key.created_at)}</td>
+                    <td className="hide-sm">
+                      {key.last_used_at ? (
+                        formatDate(key.last_used_at)
+                      ) : (
+                        <span className="muted">never</span>
+                      )}
+                    </td>
+                    <td>
+                      <StatusBadge
+                        status={key.revoked_at ? "revoked" : "active"}
+                      />
+                    </td>
+                    <td className="right">
+                      {!key.revoked_at && (
+                        <button
+                          className="btn small danger"
+                          disabled={revoking === key.id}
+                          onClick={() => revoke(key.id, key.name)}
+                        >
+                          {revoking === key.id ? "Revoking…" : "Revoke"}
+                        </button>
+                      )}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
         )}
       </section>
     </div>

@@ -221,36 +221,38 @@ export default function UsagePage() {
             {!usage.data?.providers.length ? (
               <Empty title="No upstream calls in this period" />
             ) : (
-              <table className="table">
-                <thead>
-                  <tr>
-                    <th>Provider</th>
-                    <th className="right">Attempts</th>
-                    <th className="right">Errors</th>
-                    <th>Error rate</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {usage.data.providers.map((p) => (
-                    <tr key={p.provider}>
-                      <td>{p.provider}</td>
-                      <td className="right">{p.attempts}</td>
-                      <td className="right">{p.errors}</td>
-                      <td>
-                        <div className="bar-cell">
-                          <div
-                            className="bar"
-                            style={{
-                              width: `${Math.max(p.error_rate * 100, 1)}%`,
-                            }}
-                          />
-                          <span>{(p.error_rate * 100).toFixed(1)}%</span>
-                        </div>
-                      </td>
+              <div className="table-scroll">
+                <table className="table">
+                  <thead>
+                    <tr>
+                      <th>Provider</th>
+                      <th className="right">Attempts</th>
+                      <th className="right">Errors</th>
+                      <th>Error rate</th>
                     </tr>
-                  ))}
-                </tbody>
-              </table>
+                  </thead>
+                  <tbody>
+                    {usage.data.providers.map((p) => (
+                      <tr key={p.provider}>
+                        <td>{p.provider}</td>
+                        <td className="right">{p.attempts}</td>
+                        <td className="right">{p.errors}</td>
+                        <td>
+                          <div className="bar-cell">
+                            <div
+                              className="bar"
+                              style={{
+                                width: `${Math.max(p.error_rate * 100, 1)}%`,
+                              }}
+                            />
+                            <span>{(p.error_rate * 100).toFixed(1)}%</span>
+                          </div>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
             )}
           </section>
         </>
@@ -307,12 +309,12 @@ export default function UsagePage() {
               <thead>
                 <tr>
                   <th>Time</th>
-                  <th>Key</th>
+                  <th className="hide-sm">Key</th>
                   <th>Model</th>
                   <th>Served by</th>
                   <th className="right">Tokens</th>
                   <th className="right">Cost</th>
-                  <th className="right">Latency</th>
+                  <th className="right hide-sm">Latency</th>
                   <th>Status</th>
                 </tr>
               </thead>
@@ -320,7 +322,7 @@ export default function UsagePage() {
                 {requests.data.data.map((r) => (
                   <tr key={r.id} title={r.error ?? undefined}>
                     <td className="nowrap">{formatDate(r.created_at)}</td>
-                    <td>
+                    <td className="hide-sm">
                       {r.api_key_name ?? <span className="muted">deleted</span>}
                     </td>
                     <td>
@@ -328,20 +330,20 @@ export default function UsagePage() {
                       {r.stream && <span className="tag">stream</span>}
                     </td>
                     <td>
-                      {vendorOf(r.upstream_model)}{" "}
-                      <span className="muted">{r.deployment}</span>
+                      {vendorOf(r.upstream_model)}
+                      <div className="sub nowrap">{r.deployment}</div>
                       {r.attempt > 1 && (
                         <span className="tag warn">
                           fallback ×{r.attempt - 1}
                         </span>
                       )}
                     </td>
-                    <td className="right">
+                    <td className="right nowrap">
                       {r.input_tokens} / {r.output_tokens}
                       {r.usage_estimated && <span className="muted">*</span>}
                     </td>
-                    <td className="right">{formatCost(r.cost)}</td>
-                    <td className="right">{r.latency_ms} ms</td>
+                    <td className="right nowrap">{formatCost(r.cost)}</td>
+                    <td className="right nowrap hide-sm">{r.latency_ms} ms</td>
                     <td>
                       <StatusBadge status={r.status} />
                       {r.status !== "success" && (
