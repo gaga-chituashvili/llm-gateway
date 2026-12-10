@@ -1,7 +1,13 @@
 import { FormEvent, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { api, CreatedKey, formatDate, storage } from "../api";
-import { CopyButton, Empty, ErrorBox, Loading, StatusBadge } from "../components/States";
+import {
+  CopyButton,
+  Empty,
+  ErrorBox,
+  Loading,
+  StatusBadge,
+} from "../components/States";
 import { useAsync } from "../useAsync";
 
 export default function KeysPage() {
@@ -32,7 +38,12 @@ export default function KeysPage() {
   };
 
   const revoke = async (id: string, keyName: string) => {
-    if (!window.confirm(`Revoke "${keyName}"? Apps using it will stop working right away.`)) return;
+    if (
+      !window.confirm(
+        `Revoke "${keyName}"? Apps using it will stop working right away.`,
+      )
+    )
+      return;
     setRevoking(id);
     setRevokeError(null);
     try {
@@ -54,7 +65,10 @@ export default function KeysPage() {
     <div className="page">
       <header className="page-header">
         <h1>API keys</h1>
-        <p className="muted">Keys that clients use to call the gateway. The secret is shown only once.</p>
+        <p className="muted">
+          Keys that clients use to call the gateway. The secret is shown only
+          once.
+        </p>
       </header>
 
       <section className="card">
@@ -75,15 +89,22 @@ export default function KeysPage() {
         {created && (
           <div className="secret-box">
             <div>
-              <strong>Key "{created.name}" created.</strong> Copy it now, you won't be able to see it again.
+              <strong>Key "{created.name}" created.</strong> Copy it now, you
+              won't be able to see it again.
             </div>
             <div className="row">
               <code className="secret grow">{created.key}</code>
               <CopyButton text={created.key} />
-              <button className="btn small" onClick={() => openInPlayground(created.key)}>
+              <button
+                className="btn small"
+                onClick={() => openInPlayground(created.key)}
+              >
                 Use in playground
               </button>
-              <button className="btn small ghost" onClick={() => setCreated(null)}>
+              <button
+                className="btn small ghost"
+                onClick={() => setCreated(null)}
+              >
                 Done
               </button>
             </div>
@@ -119,9 +140,17 @@ export default function KeysPage() {
                     <code>{key.prefix}…</code>
                   </td>
                   <td>{formatDate(key.created_at)}</td>
-                  <td>{key.last_used_at ? formatDate(key.last_used_at) : <span className="muted">never</span>}</td>
                   <td>
-                    <StatusBadge status={key.revoked_at ? "revoked" : "active"} />
+                    {key.last_used_at ? (
+                      formatDate(key.last_used_at)
+                    ) : (
+                      <span className="muted">never</span>
+                    )}
+                  </td>
+                  <td>
+                    <StatusBadge
+                      status={key.revoked_at ? "revoked" : "active"}
+                    />
                   </td>
                   <td className="right">
                     {!key.revoked_at && (

@@ -53,7 +53,11 @@ export async function errorFromResponse(response: Response): Promise<ApiError> {
   return new ApiError(message, response.status, code);
 }
 
-async function request<T>(path: string, init: RequestInit = {}, token = storage.adminToken()): Promise<T> {
+async function request<T>(
+  path: string,
+  init: RequestInit = {},
+  token = storage.adminToken(),
+): Promise<T> {
   let response: Response;
   try {
     response = await fetch(path, {
@@ -65,7 +69,11 @@ async function request<T>(path: string, init: RequestInit = {}, token = storage.
       },
     });
   } catch {
-    throw new ApiError("Can't reach the gateway. Is the backend running?", 0, "network_error");
+    throw new ApiError(
+      "Can't reach the gateway. Is the backend running?",
+      0,
+      "network_error",
+    );
   }
   if (!response.ok) throw await errorFromResponse(response);
   if (response.status === 204) return undefined as T;
@@ -101,7 +109,12 @@ export interface UsageReport {
   group_by: string;
   totals: UsageNumbers;
   series: (UsageNumbers & { bucket: string; label?: string })[];
-  providers: { provider: string; attempts: number; errors: number; error_rate: number }[];
+  providers: {
+    provider: string;
+    attempts: number;
+    errors: number;
+    error_rate: number;
+  }[];
 }
 
 export interface RequestLog {
@@ -140,12 +153,19 @@ export interface Deployment {
   total_failures: number;
   total_successes: number;
   retry_in_seconds: number | null;
-  fault: { status_code: number | null; timeout: boolean; remaining: number | null; delay_ms: number } | null;
+  fault: {
+    status_code: number | null;
+    timeout: boolean;
+    remaining: number | null;
+    delay_ms: number;
+  } | null;
 }
 
 // ---------------------------------------------------------------- calls
 
-function query(params: Record<string, string | boolean | number | undefined | null>): string {
+function query(
+  params: Record<string, string | boolean | number | undefined | null>,
+): string {
   const q = new URLSearchParams();
   for (const [k, v] of Object.entries(params)) {
     if (v !== undefined && v !== null && v !== "") q.set(k, String(v));
@@ -155,23 +175,51 @@ function query(params: Record<string, string | boolean | number | undefined | nu
 }
 
 export const api = {
-  checkAdmin: (token: string) => request<{ data: ApiKey[] }>("/admin/keys", {}, token),
+  checkAdmin: (token: string) =>
+    request<{ data: ApiKey[] }>("/admin/keys", {}, token),
 
   listKeys: () => request<{ data: ApiKey[] }>("/admin/keys"),
-  createKey: (name: string) => request<CreatedKey>("/admin/keys", { method: "POST", body: JSON.stringify({ name }) }),
-  revokeKey: (id: string) => request<ApiKey>(`/admin/keys/${id}`, { method: "DELETE" }),
+  createKey: (name: string) =>
+    request<CreatedKey>("/admin/keys", {
+      method: "POST",
+      body: JSON.stringify({ name }),
+    }),
+  revokeKey: (id: string) =>
+    request<ApiKey>(`/admin/keys/${id}`, { method: "DELETE" }),
 
-  usage: (p: { start?: string; end?: string; key_id?: string; model?: string; group_by?: string }) =>
-    request<UsageReport>(`/admin/usage${query(p)}`),
-  requests: (p: { start?: string; end?: string; key_id?: string; model?: string; status?: string; limit?: number }) =>
-    request<{ data: RequestLog[] }>(`/admin/requests${query(p)}`),
-  request: (id: string) => request<{ request_id: string; attempts: RequestLog[] }>(`/admin/requests/${id}`),
+  usage: (p: {
+    start?: string;
+    end?: string;
+    key_id?: string;
+    model?: string;
+    group_by?: string;
+  }) => request<UsageReport>(`/admin/usage${query(p)}`),
+  requests: (p: {
+    start?: string;
+    end?: string;
+    key_id?: string;
+    model?: string;
+    status?: string;
+    limit?: number;
+  }) => request<{ data: RequestLog[] }>(`/admin/requests${query(p)}`),
+  request: (id: string) =>
+    request<{ request_id: string; attempts: RequestLog[] }>(
+      `/admin/requests/${id}`,
+    ),
 
   deployments: () => request<{ data: Deployment[] }>("/admin/deployments"),
-  setFault: (name: string, fault: { status_code?: number; timeout?: boolean; remaining?: number }) =>
-    request(`/admin/faults/${name}`, { method: "PUT", body: JSON.stringify(fault) }),
-  clearFault: (name: string) => request<void>(`/admin/faults/${name}`, { method: "DELETE" }),
-  resetBreaker: (name: string) => request<void>(`/admin/deployments/${name}/reset`, { method: "POST" }),
+  setFault: (
+    name: string,
+    fault: { status_code?: number; timeout?: boolean; remaining?: number },
+  ) =>
+    request(`/admin/faults/${name}`, {
+      method: "PUT",
+      body: JSON.stringify(fault),
+    }),
+  clearFault: (name: string) =>
+    request<void>(`/admin/faults/${name}`, { method: "DELETE" }),
+  resetBreaker: (name: string) =>
+    request<void>(`/admin/deployments/${name}/reset`, { method: "POST" }),
 };
 
 // ---------------------------------------------------------------- formatting
@@ -196,5 +244,7 @@ export function formatNumber(n: number): string {
 
 export function vendorOf(upstreamModel: string | null): string {
   if (!upstreamModel) return "—";
-  return upstreamModel.includes("/") ? upstreamModel.split("/")[0] : upstreamModel;
+  return upstreamModel.includes("/")
+    ? upstreamModel.split("/")[0]
+    : upstreamModel;
 }

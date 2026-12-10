@@ -3,7 +3,10 @@
 
 export type StreamEvent = { done: true } | { done: false; data: any };
 
-export async function* readSSE(response: Response, signal?: AbortSignal): AsyncGenerator<StreamEvent> {
+export async function* readSSE(
+  response: Response,
+  signal?: AbortSignal,
+): AsyncGenerator<StreamEvent> {
   if (!response.body) throw new Error("The response has no body to stream");
   const reader = response.body.getReader();
   const decoder = new TextDecoder();

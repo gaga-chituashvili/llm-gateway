@@ -9,7 +9,13 @@ export function Loading({ label = "Loading…" }: { label?: string }) {
   );
 }
 
-export function Empty({ title, children }: { title: string; children?: ReactNode }) {
+export function Empty({
+  title,
+  children,
+}: {
+  title: string;
+  children?: ReactNode;
+}) {
   return (
     <div className="state empty">
       <strong>{title}</strong>
@@ -18,9 +24,16 @@ export function Empty({ title, children }: { title: string; children?: ReactNode
   );
 }
 
-export function ErrorBox({ error, onRetry }: { error: unknown; onRetry?: () => void }) {
+export function ErrorBox({
+  error,
+  onRetry,
+}: {
+  error: unknown;
+  onRetry?: () => void;
+}) {
   const message = error instanceof Error ? error.message : String(error);
-  const status = error instanceof ApiError && error.status ? `HTTP ${error.status}` : null;
+  const status =
+    error instanceof ApiError && error.status ? `HTTP ${error.status}` : null;
   const code = error instanceof ApiError ? error.code : null;
   return (
     <div className="error-box" role="alert">
@@ -68,5 +81,7 @@ export function CopyButton({ text }: { text: string }) {
 }
 
 export function StatusBadge({ status }: { status: string }) {
-  return <span className={`badge badge-${status}`}>{status.replace("_", " ")}</span>;
+  return (
+    <span className={`badge badge-${status}`}>{status.replace("_", " ")}</span>
+  );
 }

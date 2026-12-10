@@ -1,5 +1,13 @@
 import { useMemo, useState } from "react";
-import { Bar, BarChart, CartesianGrid, ResponsiveContainer, Tooltip, XAxis, YAxis } from "recharts";
+import {
+  Bar,
+  BarChart,
+  CartesianGrid,
+  ResponsiveContainer,
+  Tooltip,
+  XAxis,
+  YAxis,
+} from "recharts";
 import { api, formatCost, formatDate, formatNumber, vendorOf } from "../api";
 import { Empty, ErrorBox, Loading, StatusBadge } from "../components/States";
 import { useAsync } from "../useAsync";
@@ -24,20 +32,31 @@ export default function UsagePage() {
   const rangeInvalid = start > end;
 
   const usage = useAsync(
-    () => (rangeInvalid ? Promise.resolve(null) : api.usage({ start, end, group_by: "day" })),
+    () =>
+      rangeInvalid
+        ? Promise.resolve(null)
+        : api.usage({ start, end, group_by: "day" }),
     [start, end, rangeInvalid],
   );
   const requests = useAsync(
     () =>
       rangeInvalid
         ? Promise.resolve(null)
-        : api.requests({ start, end, key_id: keyFilter, model: modelFilter, status: statusFilter, limit: 100 }),
+        : api.requests({
+            start,
+            end,
+            key_id: keyFilter,
+            model: modelFilter,
+            status: statusFilter,
+            limit: 100,
+          }),
     [start, end, keyFilter, modelFilter, statusFilter, rangeInvalid],
   );
   const keys = useAsync(() => api.listKeys(), []);
   const deployments = useAsync(() => api.deployments(), []);
   const aliases = useMemo(
-    () => Array.from(new Set((deployments.data?.data ?? []).map((d) => d.alias))),
+    () =>
+      Array.from(new Set((deployments.data?.data ?? []).map((d) => d.alias))),
     [deployments.data],
   );
 
@@ -52,31 +71,56 @@ export default function UsagePage() {
   );
 
   const totals = usage.data?.totals;
-  const errorRate = totals && totals.requests ? (totals.errors / totals.requests) * 100 : 0;
+  const errorRate =
+    totals && totals.requests ? (totals.errors / totals.requests) * 100 : 0;
 
   return (
     <div className="page">
       <header className="page-header row between wrap">
         <div>
           <h1>Usage</h1>
-          <p className="muted">Requests, tokens and cost through the gateway (dates in UTC).</p>
+          <p className="muted">
+            Requests, tokens and cost through the gateway (dates in UTC).
+          </p>
         </div>
         <div className="row">
           <label className="field inline">
             <span>From</span>
-            <input className="input" type="date" value={start} max={end} onChange={(e) => setStart(e.target.value)} />
+            <input
+              className="input"
+              type="date"
+              value={start}
+              max={end}
+              onChange={(e) => setStart(e.target.value)}
+            />
           </label>
           <label className="field inline">
             <span>To</span>
-            <input className="input" type="date" value={end} min={start} onChange={(e) => setEnd(e.target.value)} />
+            <input
+              className="input"
+              type="date"
+              value={end}
+              min={start}
+              onChange={(e) => setEnd(e.target.value)}
+            />
           </label>
-          <button className="btn" onClick={() => { usage.reload(); requests.reload(); }}>
+          <button
+            className="btn"
+            onClick={() => {
+              usage.reload();
+              requests.reload();
+            }}
+          >
             Refresh
           </button>
         </div>
       </header>
 
-      {rangeInvalid && <ErrorBox error={new Error("The start date must be before the end date.")} />}
+      {rangeInvalid && (
+        <ErrorBox
+          error={new Error("The start date must be before the end date.")}
+        />
+      )}
 
       {usage.loading && !usage.data ? (
         <section className="card">
@@ -92,13 +136,18 @@ export default function UsagePage() {
             <div className="stat">
               <span>Requests</span>
               <strong>{formatNumber(totals.requests)}</strong>
-              <small className="muted">{totals.attempts - totals.requests} fallback attempts</small>
+              <small className="muted">
+                {totals.attempts - totals.requests} fallback attempts
+              </small>
             </div>
             <div className="stat">
               <span>Tokens</span>
-              <strong>{formatNumber(totals.input_tokens + totals.output_tokens)}</strong>
+              <strong>
+                {formatNumber(totals.input_tokens + totals.output_tokens)}
+              </strong>
               <small className="muted">
-                {formatNumber(totals.input_tokens)} in · {formatNumber(totals.output_tokens)} out
+                {formatNumber(totals.input_tokens)} in ·{" "}
+                {formatNumber(totals.output_tokens)} out
               </small>
             </div>
             <div className="stat">
@@ -116,30 +165,51 @@ export default function UsagePage() {
             <div className="row between">
               <h2>{metric === "cost" ? "Cost per day" : "Requests per day"}</h2>
               <div className="segmented">
-                <button className={metric === "cost" ? "active" : ""} onClick={() => setMetric("cost")}>
+                <button
+                  className={metric === "cost" ? "active" : ""}
+                  onClick={() => setMetric("cost")}
+                >
                   Cost
                 </button>
-                <button className={metric === "requests" ? "active" : ""} onClick={() => setMetric("requests")}>
+                <button
+                  className={metric === "requests" ? "active" : ""}
+                  onClick={() => setMetric("requests")}
+                >
                   Requests
                 </button>
               </div>
             </div>
             {totals.requests === 0 ? (
-              <Empty title="No requests in this period">Send something from the playground to see it here.</Empty>
+              <Empty title="No requests in this period">
+                Send something from the playground to see it here.
+              </Empty>
             ) : (
               <div className="chart">
                 <ResponsiveContainer width="100%" height={260}>
-                  <BarChart data={chartData} margin={{ top: 8, right: 8, left: 8, bottom: 0 }}>
+                  <BarChart
+                    data={chartData}
+                    margin={{ top: 8, right: 8, left: 8, bottom: 0 }}
+                  >
                     <CartesianGrid strokeDasharray="3 3" vertical={false} />
                     <XAxis dataKey="day" tickLine={false} />
                     <YAxis
                       tickLine={false}
                       width={84}
                       allowDecimals={metric === "cost"}
-                      tickFormatter={(v) => (metric === "cost" ? formatCost(v) : String(v))}
+                      tickFormatter={(v) =>
+                        metric === "cost" ? formatCost(v) : String(v)
+                      }
                     />
-                    <Tooltip formatter={(v: number) => (metric === "cost" ? formatCost(v) : v)} />
-                    <Bar dataKey={metric} fill="#4f46e5" radius={[4, 4, 0, 0]} />
+                    <Tooltip
+                      formatter={(v: number) =>
+                        metric === "cost" ? formatCost(v) : v
+                      }
+                    />
+                    <Bar
+                      dataKey={metric}
+                      fill="#4f46e5"
+                      radius={[4, 4, 0, 0]}
+                    />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -168,7 +238,12 @@ export default function UsagePage() {
                       <td className="right">{p.errors}</td>
                       <td>
                         <div className="bar-cell">
-                          <div className="bar" style={{ width: `${Math.max(p.error_rate * 100, 1)}%` }} />
+                          <div
+                            className="bar"
+                            style={{
+                              width: `${Math.max(p.error_rate * 100, 1)}%`,
+                            }}
+                          />
                           <span>{(p.error_rate * 100).toFixed(1)}%</span>
                         </div>
                       </td>
@@ -185,7 +260,11 @@ export default function UsagePage() {
         <div className="row between wrap">
           <h2>Recent requests</h2>
           <div className="row wrap">
-            <select className="input" value={keyFilter} onChange={(e) => setKeyFilter(e.target.value)}>
+            <select
+              className="input"
+              value={keyFilter}
+              onChange={(e) => setKeyFilter(e.target.value)}
+            >
               <option value="">All keys</option>
               {(keys.data?.data ?? []).map((k) => (
                 <option key={k.id} value={k.id}>
@@ -193,13 +272,21 @@ export default function UsagePage() {
                 </option>
               ))}
             </select>
-            <select className="input" value={modelFilter} onChange={(e) => setModelFilter(e.target.value)}>
+            <select
+              className="input"
+              value={modelFilter}
+              onChange={(e) => setModelFilter(e.target.value)}
+            >
               <option value="">All models</option>
               {aliases.map((a) => (
                 <option key={a}>{a}</option>
               ))}
             </select>
-            <select className="input" value={statusFilter} onChange={(e) => setStatusFilter(e.target.value)}>
+            <select
+              className="input"
+              value={statusFilter}
+              onChange={(e) => setStatusFilter(e.target.value)}
+            >
               <option value="">Any status</option>
               <option value="success">Success</option>
               <option value="error">Error</option>
@@ -233,14 +320,21 @@ export default function UsagePage() {
                 {requests.data.data.map((r) => (
                   <tr key={r.id} title={r.error ?? undefined}>
                     <td className="nowrap">{formatDate(r.created_at)}</td>
-                    <td>{r.api_key_name ?? <span className="muted">deleted</span>}</td>
+                    <td>
+                      {r.api_key_name ?? <span className="muted">deleted</span>}
+                    </td>
                     <td>
                       {r.model}
                       {r.stream && <span className="tag">stream</span>}
                     </td>
                     <td>
-                      {vendorOf(r.upstream_model)} <span className="muted">{r.deployment}</span>
-                      {r.attempt > 1 && <span className="tag warn">fallback ×{r.attempt - 1}</span>}
+                      {vendorOf(r.upstream_model)}{" "}
+                      <span className="muted">{r.deployment}</span>
+                      {r.attempt > 1 && (
+                        <span className="tag warn">
+                          fallback ×{r.attempt - 1}
+                        </span>
+                      )}
                     </td>
                     <td className="right">
                       {r.input_tokens} / {r.output_tokens}
@@ -250,13 +344,18 @@ export default function UsagePage() {
                     <td className="right">{r.latency_ms} ms</td>
                     <td>
                       <StatusBadge status={r.status} />
-                      {r.status !== "success" && <span className="muted small"> {r.status_code}</span>}
+                      {r.status !== "success" && (
+                        <span className="muted small"> {r.status_code}</span>
+                      )}
                     </td>
                   </tr>
                 ))}
               </tbody>
             </table>
-            <p className="muted small">* estimated tokens (upstream sent no usage). Hover a row to see its error.</p>
+            <p className="muted small">
+              * estimated tokens (upstream sent no usage). Hover a row to see
+              its error.
+            </p>
           </div>
         )}
       </section>

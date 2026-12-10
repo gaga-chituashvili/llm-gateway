@@ -1,5 +1,13 @@
 import { FormEvent, useMemo, useRef, useState } from "react";
-import { api, ApiError, errorFromResponse, formatCost, RequestLog, storage, vendorOf } from "../api";
+import {
+  api,
+  ApiError,
+  errorFromResponse,
+  formatCost,
+  RequestLog,
+  storage,
+  vendorOf,
+} from "../api";
 import { readSSE } from "../sse";
 import { Empty, ErrorBox, Loading, StatusBadge } from "../components/States";
 import { useAsync } from "../useAsync";
@@ -36,7 +44,9 @@ export default function PlaygroundPage() {
 
   const [apiKey, setApiKey] = useState(storage.playgroundKey());
   const [model, setModel] = useState("");
-  const [system, setSystem] = useState("You are a helpful assistant. Keep answers short.");
+  const [system, setSystem] = useState(
+    "You are a helpful assistant. Keep answers short.",
+  );
   const [user, setUser] = useState("");
   const [stream, setStream] = useState(true);
 
@@ -54,7 +64,10 @@ export default function PlaygroundPage() {
     storage.setPlaygroundKey(value.trim());
   };
 
-  const loadAttempts = async (requestId: string | null, base: Omit<RunInfo, "attempts" | "attemptsError">) => {
+  const loadAttempts = async (
+    requestId: string | null,
+    base: Omit<RunInfo, "attempts" | "attemptsError">,
+  ) => {
     setInfo({ ...base, attempts: null, attemptsError: null });
     if (!requestId) return;
     try {
@@ -88,7 +101,10 @@ export default function PlaygroundPage() {
       response = await fetch("/v1/chat/completions", {
         method: "POST",
         signal: controller.signal,
-        headers: { "Content-Type": "application/json", Authorization: `Bearer ${apiKey.trim()}` },
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${apiKey.trim()}`,
+        },
         body: JSON.stringify({ model: selectedModel, messages, stream }),
       });
       if (!response.ok) throw await errorFromResponse(response);
@@ -98,7 +114,11 @@ export default function PlaygroundPage() {
           if (event.done) break;
           if (event.data.error) {
             // the upstream failed after it had started answering
-            throw new ApiError(event.data.error.message, 502, event.data.error.code);
+            throw new ApiError(
+              event.data.error.message,
+              502,
+              event.data.error.code,
+            );
           }
           const piece = event.data.choices?.[0]?.delta?.content;
           if (piece) setOutput((prev) => prev + piece);
@@ -109,7 +129,8 @@ export default function PlaygroundPage() {
       }
     } catch (err) {
       if (controller.signal.aborted) setStopped(true);
-      else if (err instanceof TypeError) setError(new ApiError("Can't reach the gateway.", 0, "network_error"));
+      else if (err instanceof TypeError)
+        setError(new ApiError("Can't reach the gateway.", 0, "network_error"));
       else setError(err);
     } finally {
       setRunning(false);
@@ -135,7 +156,9 @@ export default function PlaygroundPage() {
     <div className="page">
       <header className="page-header">
         <h1>Playground</h1>
-        <p className="muted">Send a prompt through the gateway and see which deployment answered.</p>
+        <p className="muted">
+          Send a prompt through the gateway and see which deployment answered.
+        </p>
       </header>
 
       <div className="grid-2">
@@ -149,7 +172,11 @@ export default function PlaygroundPage() {
               value={apiKey}
               onChange={(e) => saveKey(e.target.value)}
             />
-            {!apiKey && <small className="muted">Create one on the API keys page, or use the demo key from .env.</small>}
+            {!apiKey && (
+              <small className="muted">
+                Create one on the API keys page, or use the demo key from .env.
+              </small>
+            )}
           </label>
 
           <label className="field">
@@ -161,7 +188,11 @@ export default function PlaygroundPage() {
             ) : !aliases.length ? (
               <Empty title="No models in the catalog" />
             ) : (
-              <select className="input" value={selectedModel} onChange={(e) => setModel(e.target.value)}>
+              <select
+                className="input"
+                value={selectedModel}
+                onChange={(e) => setModel(e.target.value)}
+              >
                 {aliases.map((a) => (
                   <option key={a}>{a}</option>
                 ))}
@@ -171,7 +202,12 @@ export default function PlaygroundPage() {
 
           <label className="field">
             <span>System message</span>
-            <textarea className="input" rows={3} value={system} onChange={(e) => setSystem(e.target.value)} />
+            <textarea
+              className="input"
+              rows={3}
+              value={system}
+              onChange={(e) => setSystem(e.target.value)}
+            />
           </label>
 
           <label className="field">
@@ -183,14 +219,20 @@ export default function PlaygroundPage() {
               value={user}
               onChange={(e) => setUser(e.target.value)}
               onKeyDown={(e) => {
-                if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) run(e as unknown as FormEvent);
+                if (e.key === "Enter" && (e.metaKey || e.ctrlKey))
+                  run(e as unknown as FormEvent);
               }}
             />
           </label>
 
           <div className="row between">
             <label className="toggle">
-              <input type="checkbox" checked={stream} onChange={(e) => setStream(e.target.checked)} /> Stream
+              <input
+                type="checkbox"
+                checked={stream}
+                onChange={(e) => setStream(e.target.checked)}
+              />{" "}
+              Stream
             </label>
             <div className="row">
               {running && stream && (
@@ -198,7 +240,12 @@ export default function PlaygroundPage() {
                   Stop
                 </button>
               )}
-              <button className="btn primary" disabled={running || !user.trim() || !selectedModel || !apiKey.trim()}>
+              <button
+                className="btn primary"
+                disabled={
+                  running || !user.trim() || !selectedModel || !apiKey.trim()
+                }
+              >
                 {running ? "Running…" : "Send"}
               </button>
             </div>
@@ -208,7 +255,12 @@ export default function PlaygroundPage() {
         <section className="card stack">
           <h2>Response</h2>
           {error != null && <ErrorBox error={error} />}
-          {stopped && <div className="notice">Stopped. The gateway cancelled the upstream request and logged the partial usage.</div>}
+          {stopped && (
+            <div className="notice">
+              Stopped. The gateway cancelled the upstream request and logged the
+              partial usage.
+            </div>
+          )}
 
           {running && !output ? (
             <Loading label="Waiting for the first token…" />
@@ -218,19 +270,29 @@ export default function PlaygroundPage() {
               {running && <span className="cursor" />}
             </div>
           ) : (
-            !error && !stopped && <Empty title="Nothing yet">Write a message and press Send (Ctrl/Cmd + Enter).</Empty>
+            !error &&
+            !stopped && (
+              <Empty title="Nothing yet">
+                Write a message and press Send (Ctrl/Cmd + Enter).
+              </Empty>
+            )
           )}
 
           {info && (
             <div className="meta">
-              {info.attempts === null && !info.attemptsError && info.requestId && <Loading label="Loading usage…" />}
-              {info.attemptsError != null && <ErrorBox error={info.attemptsError} />}
+              {info.attempts === null &&
+                !info.attemptsError &&
+                info.requestId && <Loading label="Loading usage…" />}
+              {info.attemptsError != null && (
+                <ErrorBox error={info.attemptsError} />
+              )}
               {final && (
                 <dl className="meta-grid">
                   <div>
                     <dt>Provider</dt>
                     <dd>
-                      {vendorOf(final.upstream_model)} <span className="muted">via {final.provider}</span>
+                      {vendorOf(final.upstream_model)}{" "}
+                      <span className="muted">via {final.provider}</span>
                     </dd>
                   </div>
                   <div>
@@ -243,7 +305,9 @@ export default function PlaygroundPage() {
                     <dt>Tokens in / out</dt>
                     <dd>
                       {final.input_tokens} / {final.output_tokens}
-                      {final.usage_estimated && <span className="muted"> (estimated)</span>}
+                      {final.usage_estimated && (
+                        <span className="muted"> (estimated)</span>
+                      )}
                     </dd>
                   </div>
                   <div>
@@ -253,7 +317,10 @@ export default function PlaygroundPage() {
                   <div>
                     <dt>Latency</dt>
                     <dd>
-                      {final.latency_ms} ms <span className="muted">(browser: {info.clientLatencyMs} ms)</span>
+                      {final.latency_ms} ms{" "}
+                      <span className="muted">
+                        (browser: {info.clientLatencyMs} ms)
+                      </span>
                     </dd>
                   </div>
                   <div>
@@ -270,7 +337,8 @@ export default function PlaygroundPage() {
                   <ul>
                     {fallbacks.map((a) => (
                       <li key={a.id}>
-                        <code>{a.deployment}</code> — HTTP {a.status_code}: {a.error}
+                        <code>{a.deployment}</code> — HTTP {a.status_code}:{" "}
+                        {a.error}
                       </li>
                     ))}
                   </ul>

@@ -32,7 +32,10 @@ function Login({ onLogin }: { onLogin: (token: string) => void }) {
     <div className="login">
       <form className="card stack" onSubmit={submit}>
         <h1>LLM Gateway</h1>
-        <p className="muted">Enter the admin token (ADMIN_TOKEN in .env, or the one the seed script printed).</p>
+        <p className="muted">
+          Enter the admin token (ADMIN_TOKEN in .env, or the one the seed script
+          printed).
+        </p>
         <input
           className="input mono"
           type="password"

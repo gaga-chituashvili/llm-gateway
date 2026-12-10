@@ -12,7 +12,10 @@ const FAULT_OPTIONS = [
 ];
 
 export default function DeploymentsPage() {
-  const { data, error, loading, reload } = useAsync(() => api.deployments(), []);
+  const { data, error, loading, reload } = useAsync(
+    () => api.deployments(),
+    [],
+  );
   const [busy, setBusy] = useState<string | null>(null);
   const [actionError, setActionError] = useState<unknown>(null);
   const [choice, setChoice] = useState<Record<string, number>>({});
@@ -36,18 +39,21 @@ export default function DeploymentsPage() {
     }
   };
 
-  const grouped = (data?.data ?? []).reduce<Record<string, Deployment[]>>((acc, d) => {
-    (acc[d.alias] ??= []).push(d);
-    return acc;
-  }, {});
+  const grouped = (data?.data ?? []).reduce<Record<string, Deployment[]>>(
+    (acc, d) => {
+      (acc[d.alias] ??= []).push(d);
+      return acc;
+    },
+    {},
+  );
 
   return (
     <div className="page">
       <header className="page-header">
         <h1>Deployments</h1>
         <p className="muted">
-          Catalog order, circuit breaker state and fault injection. Inject a fault to watch the gateway fall back on
-          real traffic.
+          Catalog order, circuit breaker state and fault injection. Inject a
+          fault to watch the gateway fall back on real traffic.
         </p>
       </header>
 
@@ -98,13 +104,16 @@ export default function DeploymentsPage() {
                       <span className="muted small">
                         {" "}
                         {d.total_successes} ok / {d.total_failures} failed
-                        {d.retry_in_seconds != null && ` · retry in ${Math.ceil(d.retry_in_seconds)}s`}
+                        {d.retry_in_seconds != null &&
+                          ` · retry in ${Math.ceil(d.retry_in_seconds)}s`}
                       </span>
                       {d.breaker !== "closed" && (
                         <button
                           className="btn small ghost"
                           disabled={busy === d.name}
-                          onClick={() => act(d.name, () => api.resetBreaker(d.name))}
+                          onClick={() =>
+                            act(d.name, () => api.resetBreaker(d.name))
+                          }
                         >
                           Reset
                         </button>
@@ -114,13 +123,18 @@ export default function DeploymentsPage() {
                       {d.fault ? (
                         <>
                           <span className="tag warn">
-                            {d.fault.timeout ? "timeout" : `HTTP ${d.fault.status_code}`}
-                            {d.fault.remaining != null && ` ×${d.fault.remaining}`}
+                            {d.fault.timeout
+                              ? "timeout"
+                              : `HTTP ${d.fault.status_code}`}
+                            {d.fault.remaining != null &&
+                              ` ×${d.fault.remaining}`}
                           </span>
                           <button
                             className="btn small"
                             disabled={busy === d.name}
-                            onClick={() => act(d.name, () => api.clearFault(d.name))}
+                            onClick={() =>
+                              act(d.name, () => api.clearFault(d.name))
+                            }
                           >
                             Clear
                           </button>
@@ -130,7 +144,12 @@ export default function DeploymentsPage() {
                           <select
                             className="input small"
                             value={choice[d.name] ?? 0}
-                            onChange={(e) => setChoice({ ...choice, [d.name]: Number(e.target.value) })}
+                            onChange={(e) =>
+                              setChoice({
+                                ...choice,
+                                [d.name]: Number(e.target.value),
+                              })
+                            }
                           >
                             {FAULT_OPTIONS.map((o, i) => (
                               <option key={o.label} value={i}>
@@ -141,7 +160,14 @@ export default function DeploymentsPage() {
                           <button
                             className="btn small"
                             disabled={busy === d.name}
-                            onClick={() => act(d.name, () => api.setFault(d.name, FAULT_OPTIONS[choice[d.name] ?? 0].value))}
+                            onClick={() =>
+                              act(d.name, () =>
+                                api.setFault(
+                                  d.name,
+                                  FAULT_OPTIONS[choice[d.name] ?? 0].value,
+                                ),
+                              )
+                            }
                           >
                             Inject
                           </button>
