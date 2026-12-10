@@ -205,4 +205,4 @@ Frontend: React 18 + TypeScript, Vite, react-router, recharts.
 
 ## How I used AI tools
 
-I used Claude as a coding assistant during development: to talk through the design (where fallback has to stop for streams, what to bill for cancelled or broken streams), to generate code and tests, and to review. I checked and tested everything myself against a local fake upstream, Postgres and the real KodikRouter API, and fixed what didn't hold up, for example cleanup on client disconnect, an SSE iterator that wasn't closed, and Postgres returning zero costs as `0E-10`.
+I used Claude as a coding assistant for design discussion, code and review. I checked and tested everything myself, including against the real KodikRouter API.
