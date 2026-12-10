@@ -25,8 +25,8 @@ class Deployment:
             "alias": self.alias,
             "provider": self.provider,
             "upstream_model": self.upstream_model,
-            "input_price_per_1m": str(self.input_price_per_1m),
-            "output_price_per_1m": str(self.output_price_per_1m),
+            "input_price_per_1m": format(self.input_price_per_1m, "f"),
+            "output_price_per_1m": format(self.output_price_per_1m, "f"),
         }
 
 

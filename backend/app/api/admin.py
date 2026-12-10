@@ -98,7 +98,7 @@ def _log_out(row: RequestLog) -> dict:
         "input_tokens": row.input_tokens,
         "output_tokens": row.output_tokens,
         "usage_estimated": row.usage_estimated,
-        "cost": str(row.cost),
+        "cost": format(row.cost, "f"),
         "latency_ms": row.latency_ms,
         "status": row.status,
         "status_code": row.status_code,

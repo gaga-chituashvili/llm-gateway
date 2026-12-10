@@ -93,7 +93,7 @@ def _row_to_dict(row) -> dict:
         "attempts": int(row.attempts or 0),
         "input_tokens": int(row.input_tokens or 0),
         "output_tokens": int(row.output_tokens or 0),
-        "cost": str(Decimal(str(row.cost or 0)).quantize(Decimal("0.000001"))),
+        "cost": format(Decimal(str(row.cost or 0)).quantize(Decimal("0.000001")), "f"),
     }
 
 

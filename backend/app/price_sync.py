@@ -47,8 +47,8 @@ def apply_prices(catalog: Catalog, prices: dict[str, tuple[Decimal, Decimal]]) -
             updated.append(
                 {
                     "deployment": dep.name,
-                    "old": [str(dep.input_price_per_1m), str(dep.output_price_per_1m)],
-                    "new": [str(found[0]), str(found[1])],
+                    "old": [format(dep.input_price_per_1m, "f"), format(dep.output_price_per_1m, "f")],
+                    "new": [format(found[0], "f"), format(found[1], "f")],
                 }
             )
             dep.input_price_per_1m, dep.output_price_per_1m = found

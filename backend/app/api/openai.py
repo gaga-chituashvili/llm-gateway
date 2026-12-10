@@ -27,7 +27,7 @@ async def chat_completions(
         return StreamingResponse(result.body, media_type="text/event-stream", headers=headers)
 
     result = await gateway.complete(body, key.id)
-    return JSONResponse(result.body, headers=result.headers() | {"X-Gateway-Cost": str(result.cost)})
+    return JSONResponse(result.body, headers=result.headers() | {"X-Gateway-Cost": format(result.cost, "f")})
 
 
 @router.get("/models")
