@@ -201,8 +201,8 @@ export default function UsagePage() {
                       }
                     />
                     <Tooltip
-                      formatter={(v: number) =>
-                        metric === "cost" ? formatCost(v) : v
+                      formatter={(v) =>
+                        metric === "cost" ? formatCost(Number(v)) : String(v)
                       }
                     />
                     <Bar
