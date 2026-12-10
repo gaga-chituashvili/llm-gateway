@@ -118,7 +118,6 @@ async def list_requests(
     limit: int = Query(50, ge=1, le=500),
     session: AsyncSession = Depends(get_session),
 ):
-    from app.usage import _filters
 
     query = select(RequestLog).where(*build_filters(start, end, key_id, model))
     if not include_attempts:

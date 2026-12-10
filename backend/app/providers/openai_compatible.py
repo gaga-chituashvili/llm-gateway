@@ -23,16 +23,28 @@ def _error_message(response: httpx.Response, body: bytes) -> tuple[str, str | No
 class _SSEStream:
     def __init__(self, response: httpx.Response):
         self._response = response
+        self._events: AsyncIterator[str] | None = None
 
-    async def events(self) -> AsyncIterator[str]:
-        async for line in self._response.aiter_lines():
-            # blank lines separate events, lines starting with ':' are keep-alive comments
-            if not line or line.startswith(":"):
-                continue
-            if line.startswith("data:"):
-                yield line[5:].strip()
+    def events(self) -> AsyncIterator[str]:
+        if self._events is None:
+            self._events = self._read()
+        return self._events
+
+    async def _read(self) -> AsyncIterator[str]:
+        lines = self._response.aiter_lines()
+        try:
+            async for line in lines:
+                # blank lines separate events, lines starting with ':' are keep-alive comments
+                if not line or line.startswith(":"):
+                    continue
+                if line.startswith("data:"):
+                    yield line[5:].strip()
+        finally:
+            await lines.aclose()
 
     async def aclose(self) -> None:
+        if self._events is not None:
+            await self._events.aclose()
         await self._response.aclose()
 
 
