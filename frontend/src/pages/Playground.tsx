@@ -117,7 +117,7 @@ export default function PlaygroundPage() {
             throw new ApiError(
               event.data.error.message,
               502,
-              event.data.error.code,
+              event.data.error.code ?? null,
             );
           }
           const piece = event.data.choices?.[0]?.delta?.content;

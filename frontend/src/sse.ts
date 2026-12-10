@@ -1,7 +1,13 @@
 // Reads an OpenAI-style SSE stream from a fetch Response.
 // fetch + ReadableStream instead of EventSource, because EventSource can't POST or send headers.
 
-export type StreamEvent = { done: true } | { done: false; data: any };
+// the parts of a chat.completion.chunk (or an error event) the console reads
+export interface StreamChunk {
+  error?: { message: string; code?: string | null };
+  choices?: { delta?: { content?: string | null } }[];
+}
+
+export type StreamEvent = { done: true } | { done: false; data: StreamChunk };
 
 export async function* readSSE(
   response: Response,
