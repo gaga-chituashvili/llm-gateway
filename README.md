@@ -20,7 +20,7 @@ cp .env.example .env          # put the KodikRouter key in KODIKROUTER_API_KEY
 docker compose up --build     # or: make up
 ```
 
-- Console: http://localhost:3000, sign in with `ADMIN_TOKEN` from `.env` (`gwadm-change-me` by default)
+- Console: http://localhost:3000 (set `FRONTEND_PORT` in `.env` if 3000 is taken), sign in with `ADMIN_TOKEN` from `.env` (`gwadm-change-me` by default)
 - Gateway: http://localhost:8000, API docs at http://localhost:8000/docs
 - On start the backend runs the migrations and the seed script, which creates the admin token and a demo API key (`DEMO_API_KEY` from `.env`). If those two are left empty, random values are generated and printed in the backend log.
 
@@ -191,7 +191,7 @@ Frontend: React 18 + TypeScript, Vite, react-router, recharts.
 - Fallback for streams decides on the first SSE event. If an upstream sends a role-only first chunk and fails right after, that failure is treated as mid-stream (reported to the client, no fallback).
 - The token estimate is a rough characters/4 rule, not a real tokenizer.
 - Usage reports group by UTC day.
-- The model ids in `catalog.yaml` are my best guess at KodikRouter's naming. `make check-models` shows which ones exist; adjust the file if one is missing.
+- Models come and go on KodikRouter (for example `claude-sonnet-4` and `gemini-2.5-*` are listed but no longer served). `make check-models` shows which catalog ids exist and `POST /admin/catalog/sync-prices` refreshes prices.
 - No rate limits or spending caps per key yet.
 
 ## Next steps
