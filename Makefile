@@ -1,4 +1,4 @@
-.PHONY: up down logs test test-local seed check-models dev-backend dev-frontend fake-upstream
+.PHONY: up down logs test test-local lint format seed check-models dev-backend dev-frontend fake-upstream
 
 up: .env
 	docker compose up --build
@@ -17,6 +17,15 @@ test:
 # same, with a local virtualenv: python -m venv .venv && .venv/bin/pip install -r backend/requirements-dev.txt
 test-local:
 	cd backend && python -m pytest -q
+
+# needs the local virtualenv (backend) and npm install (frontend)
+lint:
+	cd backend && ruff check . && ruff format --check .
+	cd frontend && npm run lint && npm run format:check
+
+format:
+	cd backend && ruff check --fix . && ruff format .
+	cd frontend && npm run format
 
 seed:
 	docker compose exec backend python -m scripts.seed
