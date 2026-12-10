@@ -12,7 +12,9 @@ log = logging.getLogger("gateway.prices")
 PAGE_SIZE = 200
 
 
-async def fetch_catalog_prices(client: httpx.AsyncClient, base_url: str) -> dict[str, tuple[Decimal, Decimal]]:
+async def fetch_catalog_prices(
+    client: httpx.AsyncClient, base_url: str
+) -> dict[str, tuple[Decimal, Decimal]]:
     prices: dict[str, tuple[Decimal, Decimal]] = {}
     offset = 0
     while True:

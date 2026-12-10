@@ -1,6 +1,6 @@
 import logging
 from dataclasses import dataclass, field
-from datetime import date, datetime, time, timedelta, timezone
+from datetime import UTC, date, datetime, time, timedelta
 from decimal import Decimal
 
 from sqlalchemy import Integer, case, cast, func, select
@@ -51,12 +51,12 @@ async def save_attempts(sessionmaker: async_sessionmaker[AsyncSession], attempts
 
 
 def _range(start: date | None, end: date | None) -> tuple[datetime, datetime]:
-    today = datetime.now(timezone.utc).date()
+    today = datetime.now(UTC).date()
     end = end or today
     start = start or (end - timedelta(days=6))
     return (
-        datetime.combine(start, time.min, tzinfo=timezone.utc),
-        datetime.combine(end + timedelta(days=1), time.min, tzinfo=timezone.utc),
+        datetime.combine(start, time.min, tzinfo=UTC),
+        datetime.combine(end + timedelta(days=1), time.min, tzinfo=UTC),
     )
 
 
@@ -119,7 +119,10 @@ async def usage_report(
 
     rows = (
         await session.execute(
-            select(bucket.label("bucket"), *_aggregates()).where(*conditions).group_by(bucket).order_by(bucket)
+            select(bucket.label("bucket"), *_aggregates())
+            .where(*conditions)
+            .group_by(bucket)
+            .order_by(bucket)
         )
     ).all()
 
@@ -146,7 +149,14 @@ def _fill_days(series: list[dict], since: datetime, until: datetime) -> list[dic
     by_day = {item["bucket"]: item for item in series}
     out = []
     day = since.date()
-    empty = {"requests": 0, "errors": 0, "attempts": 0, "input_tokens": 0, "output_tokens": 0, "cost": "0.000000"}
+    empty = {
+        "requests": 0,
+        "errors": 0,
+        "attempts": 0,
+        "input_tokens": 0,
+        "output_tokens": 0,
+        "cost": "0.000000",
+    }
     while day < until.date():
         key = day.isoformat()
         out.append(by_day.get(key, {"bucket": key, **empty}))

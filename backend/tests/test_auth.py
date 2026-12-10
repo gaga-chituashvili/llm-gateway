@@ -54,13 +54,17 @@ async def test_key_lifecycle(client, admin):
     mine = next(k for k in listed if k["id"] == body["id"])
     assert "key" not in mine and plain not in str(listed)
 
-    ok = await client.post("/v1/chat/completions", json=chat_body(), headers={"Authorization": f"Bearer {plain}"})
+    ok = await client.post(
+        "/v1/chat/completions", json=chat_body(), headers={"Authorization": f"Bearer {plain}"}
+    )
     assert ok.status_code == 200
 
     revoked = await client.delete(f"/admin/keys/{body['id']}", headers=admin)
     assert revoked.status_code == 200 and revoked.json()["revoked_at"]
 
-    after = await client.post("/v1/chat/completions", json=chat_body(), headers={"Authorization": f"Bearer {plain}"})
+    after = await client.post(
+        "/v1/chat/completions", json=chat_body(), headers={"Authorization": f"Bearer {plain}"}
+    )
     assert_openai_error(after, 401, "invalid_api_key")
 
 

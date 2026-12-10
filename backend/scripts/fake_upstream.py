@@ -21,7 +21,11 @@ WORDS = "This is a fake answer from the local test upstream, streamed one word a
 
 def _usage(messages, completion_tokens):
     prompt = sum(len(str(m.get("content", ""))) // 4 + 4 for m in messages)
-    return {"prompt_tokens": prompt, "completion_tokens": completion_tokens, "total_tokens": prompt + completion_tokens}
+    return {
+        "prompt_tokens": prompt,
+        "completion_tokens": completion_tokens,
+        "total_tokens": prompt + completion_tokens,
+    }
 
 
 @app.post("/v1/chat/completions")
@@ -42,20 +46,31 @@ async def chat(request: Request):
             "object": "chat.completion",
             "created": int(time.time()),
             "model": model,
-            "choices": [{"index": 0, "message": {"role": "assistant", "content": text}, "finish_reason": "stop"}],
+            "choices": [
+                {"index": 0, "message": {"role": "assistant", "content": text}, "finish_reason": "stop"}
+            ],
             "usage": _usage(body["messages"], len(WORDS)),
         }
 
     async def events():
-        base = {"id": "chatcmpl-fake", "object": "chat.completion.chunk", "created": int(time.time()), "model": model}
-        yield f"data: {json.dumps({**base, 'choices': [{'index': 0, 'delta': {'role': 'assistant', 'content': ''}}]})}\n\n"
+        base = {
+            "id": "chatcmpl-fake",
+            "object": "chat.completion.chunk",
+            "created": int(time.time()),
+            "model": model,
+        }
+
+        def sse(**fields):
+            return f"data: {json.dumps({**base, **fields})}\n\n"
+
+        yield sse(choices=[{"index": 0, "delta": {"role": "assistant", "content": ""}}])
         for i, word in enumerate(WORDS):
             await asyncio.sleep(0.15)
             piece = word if i == 0 else " " + word
-            yield f"data: {json.dumps({**base, 'choices': [{'index': 0, 'delta': {'content': piece}}]})}\n\n"
-        yield f"data: {json.dumps({**base, 'choices': [{'index': 0, 'delta': {}, 'finish_reason': 'stop'}]})}\n\n"
+            yield sse(choices=[{"index": 0, "delta": {"content": piece}}])
+        yield sse(choices=[{"index": 0, "delta": {}, "finish_reason": "stop"}])
         if (body.get("stream_options") or {}).get("include_usage"):
-            yield f"data: {json.dumps({**base, 'choices': [], 'usage': _usage(body['messages'], len(WORDS))})}\n\n"
+            yield sse(choices=[], usage=_usage(body["messages"], len(WORDS)))
         yield "data: [DONE]\n\n"
 
     return StreamingResponse(events(), media_type="text/event-stream")

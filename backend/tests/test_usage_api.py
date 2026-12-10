@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from decimal import Decimal
 
 import httpx
@@ -33,7 +33,7 @@ async def test_usage_totals_and_daily_series(client, auth, admin, fake_upstream)
     assert Decimal(totals["cost"]) == Decimal("0.000080")
 
     assert len(report["series"]) == 7  # last 7 days, empty days filled in
-    today = datetime.now(timezone.utc).date().isoformat()
+    today = datetime.now(UTC).date().isoformat()
     assert report["series"][-1]["bucket"] == today
     assert report["series"][-1]["requests"] == 3
 
@@ -58,7 +58,7 @@ async def test_usage_grouped_by_key(client, auth, admin, fake_upstream):
 
 async def test_usage_date_range(client, auth, admin, fake_upstream):
     await _traffic(client, auth, fake_upstream)
-    past = (datetime.now(timezone.utc) - timedelta(days=30)).date()
+    past = (datetime.now(UTC) - timedelta(days=30)).date()
     params = {"start": past.isoformat(), "end": (past + timedelta(days=2)).isoformat()}
     report = (await client.get("/admin/usage", params=params, headers=admin)).json()
     assert report["totals"]["requests"] == 0
@@ -70,7 +70,9 @@ async def test_usage_date_range(client, auth, admin, fake_upstream):
 
 async def test_provider_error_rate(client, auth, admin, fake_upstream):
     await _traffic(client, auth, fake_upstream)
-    providers = {p["provider"]: p for p in (await client.get("/admin/usage", headers=admin)).json()["providers"]}
+    providers = {
+        p["provider"]: p for p in (await client.get("/admin/usage", headers=admin)).json()["providers"]
+    }
     # vendor-a: success, 503, 400 on solo -> 2 errors out of 3 attempts
     assert providers["vendor-a"]["attempts"] == 3 and providers["vendor-a"]["errors"] == 2
     assert providers["vendor-b"]["error_rate"] == 0
@@ -86,7 +88,9 @@ async def test_recent_requests_with_filters(client, auth, admin, fake_upstream):
     errors = (await client.get("/admin/requests", params={"status": "error"}, headers=admin)).json()["data"]
     assert [r["model"] for r in errors] == ["solo"]
 
-    with_attempts = (await client.get("/admin/requests", params={"include_attempts": True}, headers=admin)).json()
+    with_attempts = (
+        await client.get("/admin/requests", params={"include_attempts": True}, headers=admin)
+    ).json()
     assert len(with_attempts["data"]) == 4
 
 

@@ -9,7 +9,9 @@ import pytest
 @pytest.fixture
 async def sdk(app, api_key):
     http_client = httpx.AsyncClient(transport=httpx.ASGITransport(app=app))
-    client = openai.AsyncOpenAI(base_url="http://gateway/v1", api_key=api_key, http_client=http_client, max_retries=0)
+    client = openai.AsyncOpenAI(
+        base_url="http://gateway/v1", api_key=api_key, http_client=http_client, max_retries=0
+    )
     yield client
     await http_client.aclose()
 

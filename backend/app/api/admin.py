@@ -43,9 +43,7 @@ async def create_key(body: CreateKeyRequest, session: AsyncSession = Depends(get
 
 
 @router.get("/keys")
-async def list_keys(
-    include_revoked: bool = True, session: AsyncSession = Depends(get_session)
-):
+async def list_keys(include_revoked: bool = True, session: AsyncSession = Depends(get_session)):
     query = select(ApiKey).where(ApiKey.is_admin.is_(False)).order_by(ApiKey.created_at.desc())
     if not include_revoked:
         query = query.where(ApiKey.revoked_at.is_(None))
@@ -79,7 +77,9 @@ async def get_usage(
     if start and end and start > end:
         raise GatewayError(400, "start must be before end.", code="invalid_range", param="start")
     report = await usage_report(session, start=start, end=end, key_id=key_id, model=model, group_by=group_by)
-    report["providers"] = await provider_error_rates(session, start=start, end=end, key_id=key_id, model=model)
+    report["providers"] = await provider_error_rates(
+        session, start=start, end=end, key_id=key_id, model=model
+    )
     return report
 
 
@@ -114,11 +114,12 @@ async def list_requests(
     key_id: str | None = None,
     model: str | None = None,
     status: Literal["success", "error", "cancelled"] | None = None,
-    include_attempts: bool = Query(False, description="also return the failed attempts that were fallen back from"),
+    include_attempts: bool = Query(
+        False, description="also return the failed attempts that were fallen back from"
+    ),
     limit: int = Query(50, ge=1, le=500),
     session: AsyncSession = Depends(get_session),
 ):
-
     query = select(RequestLog).where(*build_filters(start, end, key_id, model))
     if not include_attempts:
         query = query.where(RequestLog.is_final.is_(True))
@@ -138,10 +139,14 @@ async def list_requests(
 @router.get("/requests/{request_id}")
 async def get_request(request_id: str, session: AsyncSession = Depends(get_session)):
     rows = (
-        await session.execute(
-            select(RequestLog).where(RequestLog.request_id == request_id).order_by(RequestLog.attempt)
+        (
+            await session.execute(
+                select(RequestLog).where(RequestLog.request_id == request_id).order_by(RequestLog.attempt)
+            )
         )
-    ).scalars().all()
+        .scalars()
+        .all()
+    )
     if not rows:
         raise GatewayError(404, "Request not found.", code="request_not_found")
     return {"request_id": request_id, "attempts": [_log_out(r) for r in rows]}
@@ -201,5 +206,7 @@ async def sync_prices(request: Request):
     try:
         prices = await fetch_catalog_prices(request.app.state.http_client, settings.kodikrouter_base_url)
     except (httpx.HTTPError, ValueError) as e:
-        raise GatewayError(502, f"Could not load the KodikRouter catalog: {e}", code="price_sync_failed") from e
+        raise GatewayError(
+            502, f"Could not load the KodikRouter catalog: {e}", code="price_sync_failed"
+        ) from e
     return apply_prices(request.app.state.catalog, prices)

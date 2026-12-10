@@ -107,7 +107,8 @@ class GatewayRouter:
         if not available:
             raise GatewayError(
                 503,
-                f"All deployments of '{alias}' are temporarily disabled after repeated failures. Try again shortly.",
+                f"All deployments of '{alias}' are temporarily disabled after repeated failures. "
+                "Try again shortly.",
                 code="no_healthy_deployment",
             )
         return available
@@ -125,7 +126,9 @@ class GatewayRouter:
             **kwargs,
         )
 
-    def _failed_attempt(self, request_id, n, key_id, req, dep, err: UpstreamError, latency_ms: int) -> Attempt:
+    def _failed_attempt(
+        self, request_id, n, key_id, req, dep, err: UpstreamError, latency_ms: int
+    ) -> Attempt:
         if err.retryable:
             self.health.record_failure(dep.name)
         return self._attempt(
@@ -185,7 +188,10 @@ class GatewayRouter:
             tokens = _usage_tokens(data.get("usage"))
             estimated = tokens is None
             if estimated:
-                tokens = (estimate_prompt_tokens(payload["messages"]), estimate_text_tokens(_response_text(data)))
+                tokens = (
+                    estimate_prompt_tokens(payload["messages"]),
+                    estimate_text_tokens(_response_text(data)),
+                )
             cost = calculate_cost(*tokens, dep.input_price_per_1m, dep.output_price_per_1m)
 
             attempts.append(
@@ -235,11 +241,17 @@ class GatewayRouter:
                 attempts.append(self._failed_attempt(request_id, n, key_id, req, dep, err, _ms_since(start)))
                 last_error = err
                 if err.retryable:
-                    log.warning("deployment %s failed before streaming (%s), trying the next one", dep.name, err.message)
+                    log.warning(
+                        "deployment %s failed before streaming (%s), trying the next one",
+                        dep.name,
+                        err.message,
+                    )
                     continue
                 break
 
-            body = self._relay(req, dep, payload, upstream, events, first, start, request_id, n, key_id, attempts)
+            body = self._relay(
+                req, dep, payload, upstream, events, first, start, request_id, n, key_id, attempts
+            )
             return StreamResult(request_id=request_id, deployment=dep, attempts=n, body=body)
 
         assert last_error is not None
@@ -386,7 +398,9 @@ def _stream_error(chunk: dict) -> UpstreamError:
     status = code if isinstance(code, int) and 400 <= code <= 599 else err.get("status")
     if not (isinstance(status, int) and 400 <= status <= 599):
         status = 502
-    return UpstreamError(status, str(err.get("message") or "Upstream stream error"), code=str(code) if code else None)
+    return UpstreamError(
+        status, str(err.get("message") or "Upstream stream error"), code=str(code) if code else None
+    )
 
 
 def _sse(obj: dict) -> str:

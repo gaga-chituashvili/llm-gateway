@@ -48,4 +48,3 @@ async def get_model(alias: str, request: Request, _: ApiKey = Depends(require_ap
     if alias not in request.app.state.catalog.aliases:
         raise GatewayError(404, f"The model '{alias}' does not exist.", code="model_not_found", param="model")
     return {"id": alias, "object": "model", "created": request.app.state.started_at, "owned_by": "gateway"}
-

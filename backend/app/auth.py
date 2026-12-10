@@ -49,9 +49,7 @@ async def _lookup(session: AsyncSession, token: str) -> ApiKey | None:
     return result.scalar_one_or_none()
 
 
-async def require_api_key(
-    request: Request, session: AsyncSession = Depends(get_session)
-) -> ApiKey:
+async def require_api_key(request: Request, session: AsyncSession = Depends(get_session)) -> ApiKey:
     token = _bearer_token(request)
     key = await _lookup(session, token)
     if key is None or key.is_admin:

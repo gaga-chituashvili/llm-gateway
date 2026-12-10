@@ -47,7 +47,9 @@ models:
 # ------------------------------------------------------------ fake upstream
 
 
-def completion(model: str, content: str = "Hello!", prompt_tokens: int = 10, completion_tokens: int = 5) -> dict:
+def completion(
+    model: str, content: str = "Hello!", prompt_tokens: int = 10, completion_tokens: int = 5
+) -> dict:
     return {
         "id": "chatcmpl-test",
         "object": "chat.completion",
@@ -64,7 +66,9 @@ def completion(model: str, content: str = "Hello!", prompt_tokens: int = 10, com
     }
 
 
-def sse_body(model: str, pieces=("Hel", "lo", "!"), prompt_tokens=12, completion_tokens=3, usage=True, extra_events=()):
+def sse_body(
+    model: str, pieces=("Hel", "lo", "!"), prompt_tokens=12, completion_tokens=3, usage=True, extra_events=()
+):
     def chunk(delta, finish=None):
         return {
             "id": "chatcmpl-test",
@@ -180,7 +184,9 @@ async def client(app):
 async def _make_key(app, name: str, admin: bool) -> str:
     plain = generate_key(admin=admin)
     async with app.state.sessionmaker() as session:
-        session.add(ApiKey(name=name, key_hash=hash_key(plain), key_prefix=display_prefix(plain), is_admin=admin))
+        session.add(
+            ApiKey(name=name, key_hash=hash_key(plain), key_prefix=display_prefix(plain), is_admin=admin)
+        )
         await session.commit()
     return plain
 
@@ -211,7 +217,9 @@ async def logs(app):
     from app.models import RequestLog
 
     async with app.state.sessionmaker() as session:
-        rows = (await session.execute(select(RequestLog).order_by(RequestLog.created_at, RequestLog.attempt))).scalars()
+        rows = (
+            await session.execute(select(RequestLog).order_by(RequestLog.created_at, RequestLog.attempt))
+        ).scalars()
         return list(rows)
 
 

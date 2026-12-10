@@ -1,6 +1,6 @@
 """Check that every upstream model id in catalog.yaml exists on KodikRouter.
 
-    python -m scripts.check_models
+python -m scripts.check_models
 """
 
 import asyncio

@@ -20,13 +20,17 @@ from app.models import ApiKey
 async def ensure_key(session, *, name: str, plain: str | None, admin: bool) -> tuple[str | None, bool]:
     """Returns (plain key or None if it already existed, created?)."""
     if plain:
-        existing = (await session.execute(select(ApiKey).where(ApiKey.key_hash == hash_key(plain)))).scalar_one_or_none()
+        existing = (
+            await session.execute(select(ApiKey).where(ApiKey.key_hash == hash_key(plain)))
+        ).scalar_one_or_none()
         if existing:
             return plain, False
     else:
         existing = (
             await session.execute(
-                select(ApiKey).where(ApiKey.name == name, ApiKey.is_admin.is_(admin), ApiKey.revoked_at.is_(None))
+                select(ApiKey).where(
+                    ApiKey.name == name, ApiKey.is_admin.is_(admin), ApiKey.revoked_at.is_(None)
+                )
             )
         ).scalar_one_or_none()
         if existing:
@@ -41,8 +45,12 @@ async def main() -> None:
     settings = get_settings()
     engine = make_engine(settings.database_url)
     async with make_sessionmaker(engine)() as session:
-        admin, admin_new = await ensure_key(session, name="admin", plain=settings.admin_token or None, admin=True)
-        demo, demo_new = await ensure_key(session, name="demo", plain=settings.demo_api_key or None, admin=False)
+        admin, admin_new = await ensure_key(
+            session, name="admin", plain=settings.admin_token or None, admin=True
+        )
+        demo, demo_new = await ensure_key(
+            session, name="demo", plain=settings.demo_api_key or None, admin=False
+        )
         await session.commit()
     await engine.dispose()
 

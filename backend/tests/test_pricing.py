@@ -9,7 +9,9 @@ from tests.conftest import chat_body, completion, logs
 
 
 def completion_response(model, prompt, completion_tokens):
-    return httpx.Response(200, json=completion(model, prompt_tokens=prompt, completion_tokens=completion_tokens))
+    return httpx.Response(
+        200, json=completion(model, prompt_tokens=prompt, completion_tokens=completion_tokens)
+    )
 
 
 def test_cost_for_input_and_output_tokens():
@@ -50,7 +52,9 @@ def test_prices_from_config_are_read_exactly(raw):
 
 def test_catalog_rejects_missing_price():
     with pytest.raises(CatalogError):
-        parse_catalog({"models": {"x": {"deployments": [{"provider": "p", "model": "m", "input_price_per_1m": "1"}]}}})
+        parse_catalog(
+            {"models": {"x": {"deployments": [{"provider": "p", "model": "m", "input_price_per_1m": "1"}]}}}
+        )
 
 
 def test_catalog_rejects_unknown_provider():
