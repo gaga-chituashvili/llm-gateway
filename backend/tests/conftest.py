@@ -1,4 +1,5 @@
 import json
+import os
 from pathlib import Path
 
 import httpx
@@ -147,7 +148,8 @@ async def app(tmp_path: Path, fake_upstream):
     catalog_path.write_text(CATALOG)
     settings = Settings(
         _env_file=None,
-        database_url=f"sqlite+aiosqlite:///{tmp_path / 'test.db'}",
+        # sqlite by default; TEST_DATABASE_URL runs the same tests on Postgres
+        database_url=os.environ.get("TEST_DATABASE_URL") or f"sqlite+aiosqlite:///{tmp_path / 'test.db'}",
         kodikrouter_api_key="upstream-secret",
         kodikrouter_base_url=UPSTREAM,
         catalog_path=str(catalog_path),
@@ -163,6 +165,7 @@ async def app(tmp_path: Path, fake_upstream):
     application.state.respx = mock
     async with application.router.lifespan_context(application):
         async with application.state.engine.begin() as conn:
+            await conn.run_sync(Base.metadata.drop_all)
             await conn.run_sync(Base.metadata.create_all)
         yield application
     await http_client.aclose()
