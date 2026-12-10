@@ -1,5 +1,7 @@
 # LLM Gateway
 
+[![CI](https://github.com/gaga-chituashvili/llm-gateway/actions/workflows/ci.yml/badge.svg)](https://github.com/gaga-chituashvili/llm-gateway/actions/workflows/ci.yml)
+
 A small LLM gateway: a FastAPI service with an OpenAI-compatible chat endpoint that sends requests to real models through KodikRouter, falls back to another model when one fails, and tracks tokens and cost per API key. A React console manages keys, has a playground and shows usage.
 
 ```
@@ -30,6 +32,15 @@ Tests (they never call the real API, the HTTP layer is mocked):
 make test         # runs pytest inside the backend image
 make test-local   # same, in a local virtualenv
 ```
+
+Lint and formatting (ruff for the backend, ESLint and Prettier for the console):
+
+```bash
+make lint      # check only
+make format    # fix what can be fixed automatically
+```
+
+CI (`.github/workflows/ci.yml`) runs the linters, the tests on SQLite and on Postgres, the console build and `docker compose build` on every push.
 
 Check that the model ids in `catalog.yaml` exist on KodikRouter:
 
@@ -200,7 +211,7 @@ Frontend: React 18 + TypeScript, Vite, react-router, recharts.
 - Shared state (faults, breaker) in Redis for multiple replicas
 - Routing strategies per alias: cheapest, lowest observed latency, weighted
 - Response caching for identical non-streamed requests at `temperature: 0`
-- Prometheus metrics and a CI workflow
+- Prometheus metrics
 - Real tokenizer (tiktoken) for estimates
 
 ## How I used AI tools
